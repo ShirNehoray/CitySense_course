@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CitySense, איפה עצרתי</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1d17);--ink:light-dark(#14251e,#eaf3ee);--mute:light-dark(#52655c,#a5bab0);--line:light-dark(#d3ddd7,#2b4439);--soft:light-dark(#eef4ec,#132a21);--deep:#0f3a2b;--sun:#ffc93c;
+--s0:light-dark(#b45f06,#f0a04b);--s1:light-dark(#2f8f3a,#7ed37f);--s2:light-dark(#8a4a7d,#d79aca);--s3:light-dark(#2368a8,#7db8ee)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Rubik,Arial,sans-serif;overflow-x:clip}
+section,header{padding:clamp(32px,5vw,64px) max(16px,calc((100vw - 1140px)/2))}
+h1,h2{line-height:1.12;margin:0 0 14px;font-weight:700;text-wrap:balance}h1{font-size:clamp(33px,4.6vw,50px)}h2{font-size:clamp(26px,3.2vw,36px)}h3{margin:0 0 4px;font-size:18px;line-height:1.35}
+p{margin:0 0 12px;max-width:68ch}.lead{color:var(--mute);margin-bottom:24px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 15px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.soft{background:var(--soft)}
+bdi,code{direction:ltr;unicode-bidi:isolate}code{font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}svg{display:block;width:100%;direction:ltr}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--deep);color:#f3f8f4;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 48px;align-items:center}
+header p{font-size:18px}header .fig{display:flex;flex-wrap:wrap;gap:12px 32px;margin:22px 0}header .fig b{display:block;font-size:34px;line-height:1.1;color:var(--sun)}
+header button{background:transparent;color:#f3f8f4;border-color:#5f8a78}header button[aria-pressed=true]{background:#f3f8f4;color:var(--deep);border-color:#f3f8f4}
+#tip{min-height:52px;margin-top:14px;font-size:15px;color:#cfe2d8}#map{max-width:400px;margin:auto}#map circle{cursor:pointer}
+@media(max-width:620px){header{grid-template-columns:minmax(0,1fr)}#map{max-width:330px}}
+</style>
+<header><div>
+<h1>הציפורים מוכנות. עכשיו חסרה הצמחייה שסביבן</h1>
+<p>יש לך שאלת מחקר, הצעה, סקירת ספרות וקובץ תצפיות מסודר. הקוד שמחשב עצים, דשא ו־NDVI סביב כל תצפית כבר כתוב, אבל בתיקייה אין קובץ תוצאות שלו. בלעדיו אי אפשר להתחיל את המודלים. הצעד הבא הוא לעבור על הניתוח הראשוני ולבחור לפיו ערים.</p>
+<div class="fig"><div><b>332,060</b>תצפיות</div><div><b>4</b>מינים</div><div><b><bdi>2020–2025</bdi></b>שנים</div></div>
+<div class="row" id="mb" aria-label="מה להציג במפה"></div>
+<div id="tip" aria-live="polite"></div>
+</div><svg id="map" role="img" aria-label="מפת התצפיות בישראל, משבצות של עשירית מעלה"></svg></header>
+
+<style>
+#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:20px}
+#steps button{border-radius:10px;text-align:start;padding:11px 13px;min-height:86px;line-height:1.3;font-weight:500;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#steps small{font-weight:400;font-size:13.5px}#steps .d{background:var(--deep);color:#fff;border-color:var(--deep)}#steps .p{background:var(--sun);color:#2a2000;border-color:var(--sun)}#steps .t{background:var(--bg);color:var(--ink);border:1.5px dashed var(--mute)}
+#steps [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+#sd{background:var(--soft);border-radius:12px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 40px;min-height:190px}#sd dt{color:var(--mute);font-size:14.5px}#sd dd{margin:0 0 10px}#sd dl{margin:0}
+@media(max-width:760px){#steps{grid-template-columns:repeat(2,minmax(0,1fr))}#sd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="where"><h2>איפה את עומדת בכל שלב</h2><p class="lead">לחיצה על שלב מראה מה נעשה בו, מה חסר ואיפה זה נמצא.</p>
+<div id="steps"></div><div id="sd" aria-live="polite"></div></section>
+
+<style>
+#ms{margin:18px 0}.mod{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}.mod div{border-radius:10px;padding:14px 10px;text-align:center;border:1.5px dashed var(--line);color:var(--mute)}.mod .on{background:var(--deep);border:1.5px solid var(--deep);color:#fff;font-weight:500}
+.q{font-size:clamp(20px,2.4vw,26px);line-height:1.4;font-weight:500;max-width:40ch}.hy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 40px;margin:18px 0 32px;padding:0;list-style:none}.hy li{border-top:1px solid var(--line);padding:10px 0}
+@media(max-width:620px){.hy{grid-template-columns:minmax(0,1fr)}.mod{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="soft"><h2>המחקר בקצרה</h2>
+<p class="q">האם סוג הצמחייה (עצים מול דשא) מנבא תצפיות של מיינה ודררה בערים טוב יותר מכמות הירוק הכללית?</p>
+<ul class="hy"><li><b>H1</b> צמחייה משפרת את הניבוי מעבר לכמות השטח הבנוי.</li><li><b>H2</b> סוג הצמחייה מנבא טוב יותר מ־NDVI.</li><li><b>H3</b> יותר עצים, פחות פולשים. יותר דשא, יותר פולשים.</li><li><b>H0</b> צמחייה לא מוסיפה דבר מעבר לשטח הבנוי.</li></ul>
+<h3>ארבעת המודלים שתשווי</h3><p>כולם רגרסיה לוגיסטית: 1 = מין פולש, 0 = מין מקומי. הבדיקה נעשית על אזורים שהמודל לא ראה.</p>
+<div class="row" id="ms"></div><div class="mod" id="mv"></div><p id="mt" aria-live="polite"></p></section>
+
+<style>
+.ch{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:12px;align-items:center}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;margin:7px 0;font-size:15px}.bar>span:last-child{font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.trk{display:flex;height:26px}.trk i{display:block;height:100%;border-inline-end:1.5px solid var(--bg)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin:14px 0}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+</style>
+<section><h2>מה הנתונים כבר מראים</h2><p class="lead">אלה תצפיות של צפרים ולא ספירה של ציפורים, ולכן עדיף להשוות את החלק של כל מין. 97% מהתצפיות הגיעו מ־eBird דרך GBIF.</p>
+<div class="ch"><div class="row" id="cd"></div><div class="row" id="cm"></div></div><div class="key" id="key"></div><div id="bars"></div><p id="cn" style="margin-top:16px;font-weight:500"></p></section>
+
+<style>
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:15px 0;font-weight:500;font-size:18px;line-height:1.4}details p{padding-inline-start:20px}details p:last-child{padding-bottom:10px}
+</style>
+<section class="soft"><h2>מה לא מסתדר, וכדאי לתקן לפני שממשיכים</h2><p class="lead">את אלה מצאתי עכשיו, כשהשוויתי בין ההצעה, הקוד והנתונים. שלושת הראשונים משפיעים על התוצאה.</p>
+<details open><summary>קובץ הנקודות לצמחייה נבנה מהנתונים הישנים</summary><p><code>bird_points.csv</code> נוצר מההורדה שכללה רק מיינה ודררה. לכן 9,755 תצפיות בקובץ החדש (2.9%) נמצאות במקומות שאין בו, וכולן של דרור הבית וירגזי. אם תריצי את הקוד כך, יחסרו לך רק תצפיות מקומיות, וזו הטיה.</p><p>התיקון: לבנות את הקובץ מחדש מתוך <code>gbif_birds_gee.csv</code>. כדאי לשמור בו קואורדינטות מדויקות, כי כרגע הן מעוגלות ל־5 ספרות וחיבור ישיר לפי מיקום כמעט לא מוצא התאמות.</p></details>
+<details open><summary>ההצעה מתארת נתונים אחרים</summary><p>בהצעה כתוב 26,405 תצפיות, ו־0 הוא "כל מין אחר". בפועל יש 332,060 תצפיות, ו־0 הוא דרור הבית או ירגזי. השאלה הפכה לצרה יותר: מה חלקם של הפולשים מבין ארבעת המינים האלה. צריך לעדכן את תוכנית המחקר.</p></details>
+<details open><summary>עוד אין סינון לערים</summary><p>השאלה עוסקת בערים, אבל הקובץ כולל תצפיות מכל הארץ, גם משטחים פתוחים. צריך לבחור כלל, למשל גבולות שיפוט או סף של שטח בנוי. המחברת משייכת כל תצפית ליישוב הקרוב, וזה לא אומר שהיא בתוך העיר.</p></details>
+<details><summary>לירגזי יש מעט תצפיות בדרום</summary><p>במחוז הדרום יש 4,680 תצפיות ירגזי מול 27,803 של דרור הבית. לכן הבדל בין אזורים יכול לנבוע מתפוצת הירגזי ולא מהצמחייה. כדאי להריץ את המודל גם מול כל מין מקומי בנפרד.</p></details>
+<details><summary>התצפיות מרוכזות וחוזרות על עצמן</summary><p>45% מהתצפיות נמצאות ב־20 משבצות מתוך 811 (כ־5 ק"מ כל אחת), והעמוסה ביותר היא בירושלים. בנוסף, 36,885 שורות חוזרות על אותו מין, מקום ויום. כדאי לדלל אותן, או לפחות לבדוק אם התוצאה משתנה בלעדיהן.</p></details>
+<details><summary>הצמחייה היא מ־2021 והציפורים מ־2020 עד 2025</summary><p>גם מפת הכיסוי וגם ה־NDVI בקוד הם מ־2021. זה סביר, אבל צריך להופיע במגבלות.</p></details>
+<details><summary>מודל אחד או מודל לכל מין?</summary><p>בסקירת הספרות כתבת שתבני מודל נפרד למיינה ולדררה. בהצעה שתיהן מקובצות יחד. לפי הספרות שאספת הן מגיבות הפוך לעצים ולדשא, ולכן מודל נפרד מתאים יותר.</p></details>
+</section>
+
+<style>
+.do{list-style:none;margin:0;padding:0}.do label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;padding:15px 0;border-top:1px solid var(--line);cursor:pointer}.do input{width:24px;height:24px;margin:2px 0;accent-color:#1d7a55}.do b{display:block}.do span span{color:var(--mute)}.do input:checked+span b{text-decoration:line-through}
+</style>
+<section><h2>איך ממשיכים מכאן</h2><p class="lead">לפי הסדר הזה. אפשר לסמן מה סיימת, והסימון נשמר בדפדפן שלך.</p><ul class="do" id="todo"></ul></section>
+
+<style>
+.tl{list-style:none;margin:0;padding:0}.tl li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}.tl b{font-weight:700}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4px 28px;padding:12px 0;border-top:1px solid var(--line)}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px 56px}
+.warn{background:var(--sun);color:#2a2000;border-radius:10px;padding:14px 18px;margin-top:18px;max-width:none}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:500px){.f{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:5em minmax(0,1fr)}}
+</style>
+<section class="soft"><div class="two"><div><h2>איך הגעת לכאן</h2><ul class="tl" id="tl"></ul></div>
+<div><h2>מה יש בתיקייה</h2><div id="files"></div>
+<p class="warn"><b>שימי לב לפני commit:</b> <code>native_invasive_species.csv</code> עוד לא ב־git, והוא שוקל 183MB. GitHub חוסם קבצים מעל 100MB, אז אל תוסיפי אותו עם <code>git add .</code>.</p></div></div>
+<p style="margin-top:32px;font-size:14.5px;color:var(--mute)">נכון ל־28.12.2026. מבוסס על תיקיית הפרויקט, היסטוריית git, השיחות שלנו ומסמך סקירת הספרות. לא יכולתי לראות את Google Drive, Colab או Earth Engine שלך, אז ייתכן שיש שם תוצאות שלא מופיעות כאן.</p></section>
+
+<script>{
+const G=`4|7,6,20,71,
+5|6,1,,1, 7,286,4559,5463,15
+6|6,,,4, 7,17,156,1836,1 8,1,,26,
+7|6,,,9, 7,3,,81, 8,,1,38,
+8|6,,,6, 8,50,11,1081,
+9|6,3,,11, 7,2,,57, 8,160,1,879, 9,1,,10,
+10|5,,,2, 6,,,4, 7,1,,80, 8,20,,546, 9,41,2,513,
+11|8,7,,89, 9,,,18,
+12|6,,,1, 7,1,,1, 8,2,,5, 9,1,,24,
+13|4,1,,, 7,,,4, 8,,,1, 9,90,,29,
+14|3,9,,, 4,,,2, 7,,,1, 9,12,,49,
+15|4,4,,53, 5,2,,8, 6,3,,8, 7,,,5, 9,73,1,48,
+16|5,50,3,84,2 6,135,9,271,7 7,5,,28, 8,,,3, 9,1785,136,2316, 10,160,7,234,
+17|2,146,2,251,5 3,1,,2, 4,67,,69,1 5,129,,211,12 6,1,,5, 7,,,2, 9,,,1, 10,142,3,310,
+18|2,115,,283,2 3,4,,7, 4,6,,9, 5,928,15,1315,369 6,50,1,148,3 7,,,1, 8,,,1, 9,,,1, 10,12,,24, 11,6,,7,
+19|1,16,,19, 2,33,1,49,1 3,63,,77, 4,20,,22, 5,38,1,53,1 6,561,427,704,254 7,260,144,290,10 8,29,1,82, 9,3,,8, 10,4,,9, 11,59,1,57, 12,3,,1,
+20|4,5,,6, 5,63,39,83,16 6,14,1,12,2 7,12,2,11, 8,36,8,51,1 10,2,1,3, 11,30,,89,4
+21|0,1,1,1,1 1,101,13,118,15 2,5,4,6,3 3,14,4,14,3 4,2,,4,1 5,58,3,74,2 6,8,,8, 7,2,1,5, 8,3,1,2,1 9,2,,1, 10,16,,17, 11,68,,76,2
+22|0,17,5,21, 1,17,14,18,9 2,88,50,97,32 3,493,467,713,514 4,99,32,96,49 5,886,563,930,279 6,1375,756,1237,415 7,3,1,4, 8,2,1,4, 9,26,2,35, 10,76,19,64,5 11,74,2,78,1
+23|0,,,2, 1,31,39,46,53 2,92,105,192,65 3,142,112,199,18 4,10,13,18,8 5,107,61,93,42 6,246,105,226,236 7,377,335,409,316 8,9,2,12,41 9,97,5,309,93 10,26,8,31,1 11,58,3,120,2 12,2,,1,
+24|2,39,30,44,36 3,79,63,94,52 4,26,29,34,21 5,76,56,73,34 6,71,39,76,61 7,37,13,66,29 8,3,,, 9,3,,,4 10,3,,4, 11,286,13,484,11
+25|3,60,44,51,25 4,57,66,34,40 5,15,16,11,6 6,136,110,123,154 7,86,35,54,41 8,1,,,1 9,1,,,1 10,2,,1, 11,1,,6, 12,7,2,6,
+26|3,458,408,365,234 4,79,56,72,39 5,293,286,307,97 6,229,186,238,184 7,205,238,249,353 8,53,44,71,80 9,2,6,3,4 10,3,1,2, 11,,,,1 12,2,,1,
+27|3,6,3,5,3 4,516,343,531,187 5,951,852,957,238 6,1266,1226,898,453 7,1858,1457,1440,1222 8,905,555,860,852 9,5186,4957,5273,5524 10,5500,5711,6226,5787 11,9,1,6,7 12,31,,15, 13,2,,4,
+28|3,1,,, 4,245,119,203,79 5,324,258,229,200 6,3731,3275,3220,2924 7,1027,891,797,860 8,1591,1400,1368,1214 9,812,868,755,1000 10,37,6,7,6 11,73,3,24,8 12,5,,3, 13,1,,4,
+29|4,246,86,321,108 5,1342,1221,975,871 6,558,508,329,289 7,941,694,669,796 8,900,753,651,665 9,,,,1 10,,,,2 11,1,,, 12,9,,,
+30|4,,1,, 5,2327,1646,1948,892 6,4457,4086,3168,2468 7,912,718,868,800 8,25,,7,11 9,1,,, 11,2,,, 12,3,,,
+31|4,,,1, 5,2382,1521,1723,1223 6,5710,4416,3634,3527 7,1877,1559,1303,1477 8,16,2,,1 9,9,,1, 10,6,,, 11,7,,,2 12,9,1,,
+32|4,6,4,4, 6,2842,2340,1148,2086 7,774,616,376,623 8,94,88,76,103 9,2,,, 11,1,,, 12,5,,, 13,2,,1,
+33|6,456,231,273,198 7,3163,1910,2393,1424 8,75,50,41,56 13,5,1,6,1
+34|6,442,199,270,180 7,1387,1099,1038,747 8,846,224,244,421 9,4,,,5 12,236,142,283,242 13,2842,1358,2840,1255
+35|6,112,19,99,4 7,5114,2549,4484,2526 8,149,138,60,146 9,70,56,31,88 10,129,61,138,81 11,1204,1107,1141,1126 12,842,274,962,355 13,242,104,251,123
+36|6,2,,, 7,1070,398,917,653 8,122,69,70,149 9,1148,504,947,530 10,371,311,268,330 11,180,122,118,149 12,69,84,102,84 13,329,188,331,135 14,36,20,31,8 15,,,,1
+37|7,1493,788,396,1078 8,911,433,384,923 9,1257,1084,384,1519 10,153,56,65,160 11,67,34,54,68 12,63,72,76,78 13,254,221,279,103 14,169,244,281,256 15,87,82,95,83 16,,,1,
+38|7,1106,481,825,439 8,413,335,367,269 9,1165,805,817,672 10,79,44,80,277 11,273,231,297,320 12,77,55,160,168 13,299,319,302,213 14,125,215,115,113 15,443,463,590,461 16,18,20,37,17
+39|5,1,,, 8,644,275,504,201 9,864,361,839,422 10,83,61,69,155 11,259,164,318,439 12,223,152,189,481 13,424,374,424,738 14,95,115,103,103 15,116,194,280,307 16,41,29,98,56
+40|1,1,,, 2,1,,, 8,15,4,7,3 9,157,100,116,118 10,45,35,31,95 11,13,6,16,66 12,193,189,202,372 13,70,84,81,137 14,233,388,285,168 15,120,90,130,97 16,22,25,38,156
+41|13,314,387,371,301 14,826,1020,996,504 15,212,119,369,440 16,28,10,114,70
+42|13,115,128,146,92 14,225,344,250,211 15,131,63,301,302
+43|15,40,5,319,256 16,,,1,`,$=i=>document.getElementById(i),n=x=>x.toLocaleString('en-US'),pc=x=>(100*x).toFixed(0)+'%';
+const SP=['מיינה','דררה','דרור הבית','ירגזי'],HC=['#ffb057','#8fe388','#e8a9db','#93c8f8'],sum=a=>a.reduce((x,y)=>x+y,0);
+const cells=G.trim().split('\n').flatMap(l=>{const[a,r]=l.split('|');return r.split(' ').map(c=>{const[b,...v]=c.split(',');return{la:(+a+290)/10+.05,lo:(+b+342)/10+.05,v:v.map(Number)}})});
+// generic single-choice buttons
+const pick=(id,items,start,fn)=>{const e=$(id);e.innerHTML=items.map((t,i)=>`<button type="button" id="${id}${i}" aria-pressed="${i===start}">${t}</button>`).join('');
+ e.onclick=x=>{const b=x.target.closest('button');if(!b)return;[...e.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn([...e.children].indexOf(b))};fn(start)};
+// map
+const X=lo=>78+(lo-34.2)*.8526*170,Y=la=>12+(33.4-la)*170,towns=[['חיפה',32.8,34.98,0],['תל אביב',32.08,34.78,0],['באר שבע',31.25,34.79,0],['ירושלים',31.78,35.22,1],['אילת',29.56,34.95,1]];
+$('map').setAttribute('viewBox','0 0 400 690');
+const idle=['גודל העיגול לפי מספר התצפיות. ריחוף או הקשה על עיגול מראים את הפירוט.','','','','','צהוב: רוב התצפיות של מינים פולשים. תכלת: רוב התצפיות של מינים מקומיים. מוצגים רק מקומות עם 50 תצפיות ומעלה.'];
+let mode=0;
+pick('mb',['הכול',...SP,'חלק הפולשים'],0,m=>{mode=m;
+ const val=c=>m===0||m===5?sum(c.v):c.v[m-1],mx=Math.max(...cells.map(val));
+ const col=c=>{if(m===0)return'#ffc93c';if(m<5)return HC[m-1];const s=(c.v[0]+c.v[1])/sum(c.v);return s>.55?'#ffc93c':s<.45?'#7cc4ff':'#e9efe9'};
+ $('map').innerHTML=cells.map((c,i)=>({c,i,k:val(c)})).filter(o=>o.k>(m===5?49:0)).sort((a,b)=>b.k-a.k).map(o=>`<circle data-i="${o.i}" cx="${X(o.c.lo).toFixed(1)}" cy="${Y(o.c.la).toFixed(1)}" r="${m===5?6.5:(1.6+15*Math.sqrt(o.k/mx)).toFixed(1)}" fill="${col(o.c)}" fill-opacity=".72" stroke="#0f3a2b" stroke-width=".8"/>`).join('')
+ +towns.map(([t,a,b,r])=>`<g pointer-events="none"><path d="M${r?338:64} ${Y(a)}H${X(b)+(r?5:-5)}" stroke="#f3f8f4" stroke-opacity=".6"/><text x="${r?342:60}" y="${Y(a)+5}" text-anchor="${r?'start':'end'}" fill="#f3f8f4" font-size="15">${t}</text></g>`).join('');
+ const tot=[0,1,2,3].map(i=>sum(cells.map(c=>c.v[i])));
+ $('tip').textContent=idle[m]||`${SP[m-1]}: ${n(tot[m-1])} תצפיות, ${pc(tot[m-1]/sum(tot))} מהקובץ. מין ${m<3?'פולש':'מקומי'}.`});
+const show=e=>{const i=e.target.dataset?.i;if(i===undefined)return;const v=cells[i].v,s=sum(v);$('tip').textContent=`${n(s)} תצפיות במשבצת: `+SP.map((t,j)=>`${t} ${n(v[j])}`).join(', ')+`. פולשים: ${pc((v[0]+v[1])/s)}.`};
+$('map').addEventListener('pointerover',show);$('map').addEventListener('click',show);
+// steps
+const ST={d:'הושלם',p:'חלקי',t:'טרם התחיל'},steps=[
+['שאלת מחקר','d','התחלת מרעיון כללי על ציפורים וצמחייה, וצמצמת אותו להשוואה אחת: סוג הצמחייה מול כמות הירוק. המרצה אישר את הכיוון.','אין','ההצעה וסקירת הספרות'],
+['הצעת מחקר','p','נכתבה הצעה של עמוד עם רקע, שאלה, השערות ותוכנית. הוכן גם טקסט להצגה בכיתה.','לעדכן את מספר התצפיות ואת הגדרת קבוצת ה־0, כי הנתונים השתנו אחריה.','<code>CitySense_Research_Proposal.docx</code>'],
+['סקירת ספרות','d','סקירה עם שישה מקורות, פער מחקרי, שאלה ומטרה. הממצא המרכזי: המיינה נקשרת לדשא, והדררה לעצים.','מאמר על תיבות קינון בישראל (<bdi>Engel et al., 2025</bdi>) מצדיק את בחירת דרור הבית והירגזי, אבל עוד לא מופיע בסקירה.','<a href="https://claude.ai/artifact/DFPT7ZHUtFC5m3Cyx1h7xh">Literature Review ב־Claude Docs</a>'],
+['נתוני ציפורים','d','אחרי iNaturalist ואחרי קובץ של מיינה ודררה בלבד, בחרת בארבעה מינים מ־GBIF לשנים 2020–2025. אין ערכים חסרים במין, במיקום או בתאריך.','אין','<code>gbif_birds_gee.csv</code>'],
+['ניתוח ראשוני','p','מחברת מסודרת באנגלית עם בדיקת שלמות, טבלאות, 7 גרפים ומוקדי תצפית.','המחברת שמורה בלי פלטים, אז אי אפשר לראות בה תוצאות. שיוך לערים לא נבדק אצלי ורץ רק ב־Colab.','<code>EDA_CitySense_clean.ipynb</code>'],
+['בחירת ערים','t','עוד לא נעשה. הבחירה תתבסס על מה שרואים בניתוח הראשוני.','להחליט באילו ערים להתמקד ומה נחשב שטח עירוני, ולסנן את התצפיות.','אין קובץ'],
+['נתוני צמחייה','p','נכתב קוד בשתי גרסאות (JavaScript ופייתון) שמחשב עצים, דשא, שטח בנוי ו־NDVI ברדיוס 50, 100 ו־250 מטר.','קובץ התוצאות <code>citysense_vegetation.csv</code> לא נמצא בתיקייה. לפני ההרצה צריך לעדכן את קובץ הנקודות.','<code>citysense_vegetation.py</code>, <code>gee_vegetation_script.js</code>'],
+['חיבור ומודלים','t','ארבעת המודלים מוגדרים בהצעה, אבל אין עדיין קוד.','לחבר לכל תצפית את נתוני הצמחייה שלה, ואז להריץ ולהשוות.','אין קובץ'],
+['תיקוף ומגבלות','t','התוכנית היא לבדוק על אזורים שהמודל לא ראה.','להחליט איך מחלקים לאזורים, ולבדוק רגישות לרדיוס ולמין המקומי.','אין קובץ'],
+['דוח והצגה','t','עוד לא נעשה.','דוח קצר, גרפים או מפות סופיים וחומר מתועד. לפי הסילבוס ההצגה היא 20% מהציון והחבילה הסופית 30%.','אין קובץ']];
+$('steps').innerHTML=steps.map((s,i)=>`<button type="button" id="st${i}" class="${s[1]}" aria-pressed="false">${s[0]}<small>${ST[s[1]]}</small></button>`).join('');
+const go=i=>{[...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));const s=steps[i];$('sd').innerHTML=`<div><h3>${s[0]}</h3><p>${s[2]}</p></div><dl><dt>מה חסר</dt><dd>${s[3]}</dd><dt>איפה זה</dt><dd>${s[4]}</dd></dl>`};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)go([...$('steps').children].indexOf(b))};go(4);
+// models
+const V=['שטח בנוי','NDVI','עצים','דשא'],MD=[['בסיס',[1,0,0,0],'נקודת ההשוואה: כמה אפשר לנבא רק לפי מידת הבינוי.'],['בסיס + כמות ירוק',[1,1,0,0],'אם הוא טוב מהבסיס, זה תומך ב־H1.'],['בסיס + סוג צמחייה',[1,0,1,1],'אם הוא טוב מהמודל עם NDVI, זה תומך ב־H2. כאן גם בודקים את כיוון ההשפעה ב־H3.'],['הכול יחד',[1,1,1,1],'בודק אם סוג הצמחייה מוסיף מידע גם כשכמות הירוק כבר ידועה.']];
+pick('ms',MD.map(m=>m[0]),2,i=>{$('mv').innerHTML=V.map((v,j)=>`<div class="${MD[i][1][j]?'on':''}">${v}</div>`).join('');$('mt').textContent=MD[i][2]});
+// bars
+const D=[[['2020','2021','2022','2023','2024','2025'],[[12723,9940,13057,9201],[14361,10386,14753,9496],[15272,11642,15894,9949],[18138,13789,18246,12173],[16729,13163,15754,11291],[19664,15208,17887,13344]],'חלקם של הפולשים כמעט יציב: 50% ב־2020 ו־53% ב־2025. מספר התצפיות עלה, אבל זה יכול לנבוע מיותר צפרים.'],
+[['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],[[12208,9912,10502,8316],[6915,5757,6694,5878],[9283,7748,10235,7310],[10077,8134,11270,7140],[8708,6548,9520,5376],[5594,3945,6098,2880],[6045,3829,6215,2663],[7347,4649,6681,3481],[8388,6187,7442,5783],[8011,6237,7587,5666],[7479,5841,7078,5598],[6832,5341,6269,5363]],'ינואר הוא החודש עם הכי הרבה תצפיות. חלקו של הירגזי יורד בקיץ, ולכן כדאי לשקול את העונה במודל.'],
+[['מרכז','צפון','דרום','ירושלים','חיפה','תל אביב'],[[24513,19361,17651,16435],[16476,12012,17361,14073],[14135,11588,27803,4680],[14430,13831,14829,14693],[13365,7164,9202,8202],[10459,8440,7628,5741]],'בתל אביב הפולשים הם 59% מהתצפיות, ובדרום 44%. ל־7,988 תצפיות אין מחוז והן לא מוצגות.']];
+$('key').innerHTML=SP.map((s,i)=>`<span><i style="background:var(--s${i})"></i>${s} (${i<2?'פולש':'מקומי'})</span>`).join('');
+let ds=0,cm=0;const bars=()=>{const[l,r,t]=D[ds],mx=Math.max(...r.map(sum));$('bars').innerHTML=l.map((x,i)=>{const s=sum(r[i]);return`<div class="bar"><span>${x}</span><div class="trk">${r[i].map((v,j)=>`<i title="${SP[j]}: ${n(v)} (${pc(v/s)})" style="width:${100*v/(cm?mx:s)}%;background:var(--s${j})"></i>`).join('')}</div><span>${cm?n(s):pc((r[i][0]+r[i][1])/s)}</span></div>`}).join('');$('cn').textContent=(cm?'':'המספר בסוף כל שורה הוא חלקם של הפולשים. ')+t};
+pick('cd',['לפי שנה','לפי חודש','לפי מחוז'],2,i=>{ds=i;bars()});pick('cm',['חלק יחסי','מספר תצפיות'],0,i=>{cm=i;bars()});
+// todo
+const T=[['eda','לעבור על הניתוח הראשוני','להריץ את EDA_CitySense_clean.ipynb ולראות כמה תצפיות יש בכל עיר, מה החלק של כל מין ואיפה התצפיות מרוכזות.'],['city','לבחור ערים','ערים מכמה אזורים, עם מספיק תצפיות מכל ארבעת המינים. לא לבחור לפי כמות הפולשים, כי זה מה שהמודל אמור לנבא. להחליט גם מה נחשב בתוך העיר, ואז לסנן.'],['points','לבנות מחדש את קובץ הנקודות','מתוך gbif_birds_gee.csv, רק לערים שבחרת ועם קואורדינטות מדויקות.'],['veg','להריץ את חישוב הצמחייה','citysense_vegetation.py, עם חשבון Earth Engine שלך. התוצאה: citysense_vegetation.csv. לבדוק שבערים שבחרת יש גם מקומות עם הרבה עצים ודשא וגם מקומות עם מעט.'],['join','לחבר ציפורים וצמחייה לטבלה אחת','שורה לכל תצפית: מין, 1 או 0, עצים, דשא, בנוי, NDVI ועיר.'],['models','להריץ את ארבעת המודלים','כולל בדיקה על ערים שלא שימשו לאימון, ובנפרד למיינה ולדררה.'],['prop','לעדכן את ההצעה','מספר התצפיות, ארבעת המינים, הערים שנבחרו והמגבלות.']];
+let sv={};try{sv=JSON.parse(localStorage.getItem('citysense-todo'))||{}}catch{}
+// marks saved by the first version were numbered; carry them over by name
+['points','veg','city','join','models','prop'].forEach((k,i)=>{if(i in sv){sv[k]=sv[i];delete sv[i]}});
+$('todo').innerHTML=T.map(t=>`<li><label><input type="checkbox" id="td-${t[0]}" ${sv[t[0]]?'checked':''}><span><b>${t[1]}</b><span>${t[2]}</span></span></label></li>`).join('');
+$('todo').onchange=e=>{sv[e.target.id.slice(3)]=e.target.checked;try{localStorage.setItem('citysense-todo',JSON.stringify(sv))}catch{}};
+$('tl').innerHTML=[['10.11','בחירת נושא: צמחייה עירונית וציפורים פולשות.'],['15–16.11','התייעצות עם המרצה, אישור, וחידוד השאלה לעצים מול דשא.'],['17.11','הצעת המחקר והטקסט להצגה, על בסיס כ־26,000 תצפיות iNaturalist.'],['7–8.12','סקירת הספרות.'],['15–16.12','הורדת GBIF חדשה, פתיחת המאגר ב־GitHub, הקמת Earth Engine וקוד הצמחייה. החלטה על ארבעה מינים.'],['17.12','הנתונים, ההצעה והקוד עלו ל־GitHub.'],['19–20.12','מחברת הניתוח הראשוני והקובץ הסופי עלו ל־GitHub. זה ה־commit האחרון.']].map(t=>`<li><b><bdi>${t[0]}</bdi></b><span>${t[1]}</span></li>`).join('');
+$('files').innerHTML=[['gbif_birds_gee.csv','<b>הקובץ הסופי.</b> איתו עובדים.'],['native_invasive_species.csv','המקור המלא שלו, 50 עמודות. דרוש למחברת בשביל המחוזות.'],['EDA_CitySense_clean.ipynb','ניתוח ראשוני. יש עותק זהה בתיקייה Claude outputs.'],['citysense_vegetation.py','חישוב הצמחייה בפייתון. gee_vegetation_script.js עושה את אותו דבר באתר של Earth Engine.'],['bird_points.csv','נקודות לחישוב הצמחייה. <b>צריך לבנות מחדש.</b>'],['CitySense_Research_Proposal.docx','ההצעה. <b>צריך לעדכן.</b>'],['CitySense_01_map.ipynb','מפת התצפיות הראשונה, על הנתונים הישנים.'],['GBIF_invasive_2019_2025.csv','הנתונים הישנים: מיינה ודררה, 185,062 שורות. הקבצים 0002263 (csv ו־zip) הם אותם נתונים.'],['biology-14-00828.pdf','המאמר על המיינה, דרור הבית והירגזי בתיבות קינון.']].map(f=>`<div class="f"><code>${f[0]}</code><span>${f[1]}</span></div>`).join('');
+}</script></body></html>
